@@ -81,12 +81,12 @@ STAT681_Replication/
 │   │   ├── Y_solver.m              income and spending with tariffs and deficits
 │   │   └── update_params.m         outer-loop update of Z_{i,a} and ā
 │   └── 3_results/
-│       ├── PoU_analysis.m          FI vs PoU in levels; diagnostics
+│       ├── PoU_analysis.m          FI vs PoU in levels
 │       └── model_fit.m             fit statistics (printed) and fit figures
 ├── data/
-│   ├── clean/                 cleaned 2005 inputs (income, trade, structure, PoU, latitude, climate)
+│   ├── clean/                 cleaned 2005 inputs (income, trade, structure, PoU, latitude)
 │   └── model/                 model-only inputs and Main_Data_2005.mat (151 countries)
-├── output/                    Main_Calib.mat and all figures
+├── output/                    Main_Calib.mat and the three figures
 └── writeup/                   the write-up (LaTeX)
 ```
 

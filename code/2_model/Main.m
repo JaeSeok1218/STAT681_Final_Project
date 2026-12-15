@@ -21,104 +21,6 @@ data = load(fullfile(ROOT, 'data', 'model', 'Main_Data_2005.mat'));
 Z_a   = ones(data.N,1);   abar = 0;
 w_ik = repmat(1 ./ data.incr_i, 1, data.K);   % income per worker relative to the USA
 
-%% Quick look: kappa on |latitude| (2005 real data) -------------------------
-here = fileparts(mfilename('fullpath'));
-R = load(fullfile(ROOT, 'data', 'model', 'Main_Data_2005.mat'));
-use = ~isnan(R.lat_i) & ~R.kappa_imputed & ~R.kappa_capped;   % measured kappa only
-y   = R.kappa_i(use);
-lat = R.lat_i(use);
-lny = -log(R.incr_i(use));            % log real GDP per worker relative to the US
-
-fprintf('\nkappa on |latitude|, n = %d (imputed, capped and missing-latitude excluded)\n', sum(use));
-specs = {'|lat|',           [lat];
-    '|lat| + |lat|^2', [lat, lat.^2];
-    '|lat| + log y',   [lat, lny]};
-for s = 1:size(specs, 1)
-    [bhat, se, r2] = ols_hc1(y, specs{s, 2});
-    fprintf('\n(%d) %s   R2 = %.3f\n', s, specs{s, 1}, r2);
-    for j = 1:numel(bhat)
-        fprintf('    b%d = %8.4f   (HC1 se %.4f, p = %.3f)\n', j-1, bhat(j), se(j), erfc(abs(bhat(j)/se(j))/sqrt(2)));
-    end
-    if s == 2
-        fprintf('    turning point: |lat| = %.1f\n', -bhat(2) / (2*bhat(3)));
-    end
-end
-
-% --- regional dummies ----------------------------------------------------
-RG = readtable(fullfile(ROOT, 'data', 'model', 'regions.csv'), 'TextType', 'string');
-[tf, loc] = ismember(string(R.country), RG.ISO3);
-assert(all(tf), 'Sample country missing from regions.csv.');
-region = RG.region(loc);
-reg_u  = region(use);                                  % same sample as specs (1)-(3)
-
-LAC = double(reg_u == "LCN");
-SSA = double(reg_u == "SSF");
-fprintf('\nIn the regression sample: %d Latin America & Caribbean, %d sub-Saharan Africa\n', ...
-    sum(LAC), sum(SSA));
-
-% (4) latitude + LAC + SSA
-[bhat, se, r2] = ols_hc1(y, [lat, LAC, SSA]);
-fprintf('\n(4) |lat| + LAC + SSA   R2 = %.3f\n', r2);
-nm = {'const', '|lat|', 'LAC', 'SSA'};
-for j = 1:numel(bhat)
-    fprintf('    %-6s %8.4f   (HC1 se %.4f, p = %.3f)\n', nm{j}, bhat(j), se(j), erfc(abs(bhat(j)/se(j))/sqrt(2)));
-end
-
-% (5) latitude + a dummy for every region (Europe & Central Asia omitted)
-cats = setdiff(unique(reg_u), "ECS");
-Dm   = double(reg_u == cats');                         % n x (number of regions - 1)
-[bhat, se, r2] = ols_hc1(y, [lat, Dm]);
-fprintf('\n(5) |lat| + all region dummies (base ECS)   R2 = %.3f\n', r2);
-fprintf('    |lat|  %8.4f   (HC1 se %.4f, p = %.3f)\n', bhat(2), se(2), erfc(abs(bhat(2)/se(2))/sqrt(2)));
-
-% --- kappa on climate variables -------------------------------------------
-CL = readtable(fullfile(ROOT, 'data', 'clean', 'climate_panel.csv'), 'TextType', 'string');
-[tf, loc] = ismember(string(R.country), CL.ISO3);
-vars = ["tmean", "hot30_level", "hot30_disp", "hot30_temporal", "gdd_a"];
-
-kap_all = R.kappa_i;
-reg_all = region;                                      % from the regional-dummy block above
-okk     = ~R.kappa_imputed & ~R.kappa_capped;           % measured kappa only
-
-fprintf('\nkappa on each climate variable (standardized: effect of +1 sd)\n');
-fprintf('%-15s %5s %9s %7s %9s %7s\n', 'variable', 'n', 'alone', 'p', '+regions', 'p');
-for v = vars
-    x = NaN(numel(kap_all), 1);
-    x(tf) = CL.(v)(loc(tf));
-    s  = okk & ~isnan(x);
-    xs = (x(s) - mean(x(s))) / std(x(s));              % z-score within the sample
-    yk = kap_all(s);
-
-    [b1, se1] = ols_hc1(yk, xs);                       % alone
-    rg = reg_all(s);
-    cs = setdiff(unique(rg), "ECS");
-    [b2, se2] = ols_hc1(yk, [xs, double(rg == cs')]);  % + all region dummies
-
-    p1 = erfc(abs(b1(2)/se1(2))/sqrt(2));  p2 = erfc(abs(b2(2)/se2(2))/sqrt(2));
-    fprintf('%-15s %5d %9.3f %7.3f %9.3f %7.3f\n', v, sum(s), b1(2), p1, b2(2), p2);
-end
-
-% --- survey type: income vs consumption Gini -------------------------------
-GW = readtable(fullfile(ROOT, 'data', 'model', 'gini_welfare_2005.csv'), 'TextType', 'string');
-[tf2, loc2] = ismember(string(R.country), GW.ISO3);
-wt = strings(numel(R.kappa_i), 1);  wt(tf2) = GW.welfare_type(loc2(tf2));
-INC = double(wt(use) == "income");
-fprintf('\nIncome-based Gini in the regression sample: %d of %d\n', sum(INC), numel(INC));
-
-% (6) latitude + income-survey dummy
-[bh, se] = ols_hc1(y, [lat, INC]);
-fprintf('(6) |lat| %.4f (p %.3f) | INC %.3f (p %.3f)\n', bh(2), erfc(abs(bh(2)/se(2))/sqrt(2)), ...
-    bh(3), erfc(abs(bh(3)/se(3))/sqrt(2)));
-
-% (7) latitude + income-survey dummy + LAC + SSA
-[bh, se] = ols_hc1(y, [lat, INC, LAC, SSA]);
-nm = {'|lat|', 'INC', 'LAC', 'SSA'};
-fprintf('(7)');
-for j = 2:numel(bh)
-    fprintf(' %s %.3f (p %.3f) |', nm{j-1}, bh(j), erfc(abs(bh(j)/se(j))/sqrt(2)));
-end
-fprintf('\n');
-
 %% Solve model
 
 eta_out = 0.2;                                    % try 0.1-0.3
@@ -370,17 +272,6 @@ function report(name, base, cf, FI, yeq)
     fprintf('%-26s %6.3f->%6.3f  %6.3f->%6.3f\n', 'FI', [FI(base) FI(cf)]');
     fprintf('%-26s %+14.1f%% %+14.1f%%\n', 'nominal income Y', 100*(cf.Yout.Y./base.Yout.Y - 1));
     fprintf('%-26s %+14.2f%% %+14.2f%%\n', 'welfare (money-metric)', 100*(yeq(cf)./yeq(base) - 1));
-end
-
-function [b, se, r2] = ols_hc1(y, X)
-% OLS with a constant and HC1 (robust) standard errors; no toolbox needed.
-n = numel(y);  X = [ones(n, 1), X];  k = size(X, 2);
-b  = X \ y;
-e  = y - X * b;
-XX = inv(X' * X);
-V  = XX * (X' * (e.^2 .* X)) * XX * n / (n - k);
-se = sqrt(diag(V));
-r2 = 1 - sum(e.^2) / sum((y - mean(y)).^2);
 end
 
 function q = prctile_(x, p)
