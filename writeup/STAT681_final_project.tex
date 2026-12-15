@@ -208,7 +208,7 @@ First, \hyperref[tab:fixed]{Table~\ref*{tab:fixed}} provides the parameters I br
 		\midrule
 		$\theta_{a}$, $\theta_{n}$ & Trade elasticity & 4.06, 4.63 & \textcite{tombe2015missing} \\
 		$\sigma_{k}$ & Within-sector substitution (enters $\gamma_{k}$ only) & 2 & \\
-		$\rho$ & Correlation of worker ability across sectors & 0.24 & \textcite{lagakos2013selection}
+		$\rho$ & Correlation of worker ability across sectors & 0.24 & cf.\ \textcite{lagakos2013selection}$^{\dagger}$
 		\\
 		$\nu$ & Non-food weight; long-run food share $1/(1+\nu)$ & 199 & From the simple model calibration
 		\\
@@ -216,6 +216,8 @@ First, \hyperref[tab:fixed]{Table~\ref*{tab:fixed}} provides the parameters I br
 		$b=r$ & Base and reference country & USA & \\
 		\bottomrule
 	\end{tabular}
+	\par\smallskip
+	\parbox{0.9\linewidth}{\footnotesize $^{\dagger}$\textcite{lagakos2013selection} model the dependence between sectoral abilities with a Frank copula, so their dependence parameter is not the same object as $\rho$ here.}
 \end{table}
 
 \begin{table}[htbp]
@@ -269,7 +271,7 @@ To check the fitness of my model, I use two untargeted variables: agricultural e
 \subsubsection{Agricultural Employment Share}
 
 We can calculate agricultural employment shares with normalization $T_{i,k} = 1$.
-A comparison of the model calculation to the data values is given in \hyperref[tab:fit_agemp]{Table~\ref*{tab:fit_agemp}}. There is a huge gap between them, which implies that the model does not fit the data well. However, it can be also observed in \textcite{lagakos2013selection}, 58\% against 78\%, because the agricultural employment data count partial employment as well. If I accept the level difference, roughly a thrid, the correlations prove us a good fitness of my model. Specifically, the Spearmon correlation, which mainly takes ranks of random variables, returns 0.93.
+A comparison of the model calculation to the data values is given in \hyperref[tab:fit_agemp]{Table~\ref*{tab:fit_agemp}}. There is a huge gap between them, which implies that the model does not fit the data well. However, a similar gap can be also observed in \textcite{lagakos2013selection}, 58\% against 78\%. I interpret part of this gap as coming from the agricultural employment data, which count partial employment as well. If I accept the level difference, roughly a thrid, the correlations prove us a good fitness of my model. Specifically, the Spearmon correlation, which mainly takes ranks of random variables, returns 0.93.
 \begin{table}[htbp]
 	\centering
 	\caption{Fit of the model: agricultural employment share}
@@ -352,9 +354,9 @@ The last row records the number of countries having less than 1\%. The Spearman 
 
 \subsubsection{Identifiability and Limitations}
 
-While solving the model, I find that there are 1,465 iceberg costs, $\tau_{in,k}$ less than one out of 45,300, around 5.4\%. (See \hyperref[tab:outcome]{Table~\ref*{tab:outcome}} ). This means that these corresponding trade flows are cheaper to ship to country $n$ than to sell it at home $i$. This proves that estimated prices and trade shares do not match properly. Thus, I just treat these iceberg trade costs as one, and the results are based on this setting. To solve this problem, I will separate service sector from the non-food sector because we do not regard service sector as a tradable sector. However, for the sake of time, in this project, we want to more focus on the food insecure shares.
+While solving the model, I find that there are 1,465 iceberg costs, $\tau_{ni,k}$, less than one out of 45,300, around 3.2\% (around 5.3\% of the 27,770 pairs with positive trade, since a zero trade flow implies $\tau_{ni,k}=\infty$). (See \hyperref[tab:outcome]{Table~\ref*{tab:outcome}} ). This means that these corresponding goods are cheaper to ship from country $n$ to country $i$ than to sell them at home in $n$. This proves that estimated prices and trade shares do not match properly. Thus, I just treat these iceberg trade costs as one, and the results are based on this setting. To solve this problem, I will separate service sector from the non-food sector because we do not regard service sector as a tradable sector. However, for the sake of time, in this project, we want to more focus on the food insecure shares.
 
-Moreover, I calibrate the subsistence food requirement parameter, $\overline{a}$, from the USA farm-gate data, which is the USDA's farm share of the food dollar: food and non-alcoholic beverages bought for home. This is a combined number from ICP and USDA, which is very low, 0.0072, which makes $\overline{a}$ too low and sensitive, specifically for the lowest income countries. In the future work, I will consider changing reference country or different measure from the USA.
+Moreover, I calibrate the subsistence food requirement parameter, $\overline{a}$, from the USA farm-gate data: the ICP share of food and non-alcoholic beverages bought for home, multiplied by the USDA's farm share of the food dollar. This is a combined number from ICP and USDA, which is very low, 0.0072, and close to the model's long-run food share $1/(1+\nu)=0.005$, which makes $\overline{a}$ too low and sensitive for all countries. In the future work, I will consider changing reference country or different measure from the USA.
 
 \subsection{Model Details} \label{modeldetails}
 
@@ -364,7 +366,7 @@ Moreover, I calibrate the subsistence food requirement parameter, $\overline{a}$
 \end{equation*}
 subject to
 \begin{equation*}
-	P_{i,a}C_{i,a} + P_{i,n}C_{i,n} \leq Y_{i}.
+	P_{i,a}C_{i,a} + P_{i,n}C_{i,n} \leq \frac{Y_{i}}{L_{i}}.
 \end{equation*}
 And $C_{i,k}$ is the CES utility aggregator across varieties $\omega \in \Omega_{i,k}$ within industry $k$.
 \begin{equation*}
@@ -372,8 +374,8 @@ And $C_{i,k}$ is the CES utility aggregator across varieties $\omega \in \Omega_
 \end{equation*}
 By F.O.C, we can obtain
 \begin{align*}
-	C_{i,a} & = \frac{Y_{i} + \nu\overline{a}P_{i,a}}{(1+\nu)P_{i,a}L_{i}} \\
-	C_{i,n} & = \frac{\nu}{1+\nu}\left(\frac{Y_{i} - P_{i,a}\overline{a}L_{i}}{P_{i,n}}\right)
+	C_{i,a} & = \frac{Y_{i} + \nu P_{i,a}\overline{a}L_{i}}{(1+\nu)P_{i,a}L_{i}} \\
+	C_{i,n} & = \frac{\nu}{1+\nu}\left(\frac{Y_{i} - P_{i,a}\overline{a}L_{i}}{P_{i,n}L_{i}}\right)
 \end{align*}
 where $P_{i,k} = \left[\int_{\Omega_{i,k}}p_{i,k}\left(\omega\right)^{1-\sigma_{k}} \; d\omega\right]^{\frac{1}{1-\sigma_{k}}}.$
 \paragraph{Production} Firms produce agricultural goods and non-agricultural goods. Firms in industry $k$ in country $i$ sell good $\omega$ to country $n$ at price
