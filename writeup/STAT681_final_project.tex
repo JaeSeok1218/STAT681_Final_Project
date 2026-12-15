@@ -1,0 +1,451 @@
+\section{Fall 2026 STAT681 Final Project}
+
+\subsection{Introduction}
+
+In this project, I develop my own study on \emph{food security}. As a brief introduction of this literature, we need to look into \textcite{schultz1953economic} first which raises food problem: most of people in poor countries must work in the agricultural sector to satisfy subsistence consumption needs. \textcite{lagakos2013selection} brings this problem and explains the problem in a way that in poorer countries, subsistence food consumption incentivizes workers to work on agricultural sector due to consumers' high expenditure share on food compared to their income. Based on this perspective, \textcite{nath2025climate} constructs the model with trade and climate dynamics. We can see two points bridging to this model: first, international trade can reallocate labor in poorer countries to non-agricultural sectors that poorer countries possess comparative advantage by importing food, second, global warming is more severe for poorer countries because of their geographical locations. However, this paper does not include worker heterogeneity and selection in its model due to its complexity. And this is a niche the food insecurity jumps in because by combining the labor market distortion (\textcite{lagakos2013selection}) and the open model (\textcite{nath2025climate}), I can derive the food insecurity share. \\
+
+\begin{tikzpicture}[
+	font=\small,
+	box/.style={draw=black!60, rounded corners=3pt, fill=black!4, align=center,
+		minimum width=6.6cm, inner sep=6pt, anchor=north},
+	me/.style={box, draw=orange!80!black, fill=orange!10, line width=0.9pt, minimum width=9.4cm},
+	arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, black!65},
+	lab/.style={font=\footnotesize\itshape, black!70, align=center}
+	]
+	\node[box] (sch) at (0,0) {\textbf{Schultz (1953)}\\[2pt]
+		The food problem: in poor countries, most people\\ must farm to meet subsistence needs};
+	
+	\node[box] (lw) at (-3.9,-2.4) {\textbf{Lagakos \& Waugh (2013)}\\[2pt]
+		Subsistence + high food share\\ $\Rightarrow$ workers pushed into agriculture\\[3pt]
+		\emph{Worker heterogeneity \& selection}};
+	
+	\node[box] (nath) at (3.9,-2.4) {\textbf{Nath (2025)}\\[2pt]
+		Open economy with trade + climate\\[2pt]
+		(1) Food imports free labor for non-agriculture,\\ where poor countries have comparative advantage\\[1pt]
+		(2) Warming hits poor countries harder\\[3pt]
+		\textcolor{red!70!black}{\emph{Missing: worker heterogeneity \& selection}}};
+	
+	\node[me] (me) at (0,-6.9) {\textbf{This project}\\[2pt]
+		Selection (Lagakos--Waugh) \;+\; open economy (Nath)\\[4pt]
+		$\Rightarrow$ \textbf{food-insecure share}\quad
+		$FI_{i}=\exp\!\Big[-\big(\tfrac{\Phi_{i}}{P_{i,a}\overline{a}}\big)^{\kappa_{i}}\Big]$};
+	
+	\draw[arr] (sch.south) -- ++(0,-0.45) -| node[lab, pos=0.25, above] {formalized} (lw.north);
+	\draw[arr] (lw.east |- 0,-3.3) -- node[lab, above=1pt, fill=white, inner sep=1pt] {builds on} (nath.west |- 0,-3.3);
+	\draw[arr] (lw.south) -- node[lab, left] {labor-market\\ distortion} (lw.south |- me.north);
+	\draw[arr] (nath.south) -- node[lab, right] {trade \&\\ climate} (nath.south |- me.north);
+\end{tikzpicture}
+
+\subsection{Model}
+
+For details, please see \hyperref[modeldetails]{Section~\ref*{modeldetails}}. Here I present two important distributional assumptions. The first assumption refers to the nation-wide productivity assumption, which derives the bilateral trade flow equation, so-called the \emph{gravity equation}. This assumption is based on \textcite{eaton2002technology}. And the second one implies that individual workers draw their producivity from the correlated bivariate Fr\'{e}chet distribution. This is a simpler version of \textcite{lagakos2013selection}. Thanks to this assumption, we can derive a closed form employment shares where an individual worker chooses where to work based on their efficient wage comparison across sectors.
+
+\begin{tcolorbox}
+	\hypertarget{As1GEV}{\paragraph{Assumption 1}} In each country $i$ and industry $k$ there is a continuum of varieties $\omega$. Productivity is drawn independently across varieties as well as countries from
+	\begin{equation*}
+		F_{i,k}(z) \equiv \Pr\left\{z_{i,k}(\omega) \leq z\right\} = \exp{\left\{-Z_{i,k}z^{-\theta_{k}}\right\}}
+	\end{equation*}
+	where $Z_{i,k}$ is the scale parameter of country $i$ and sector $k$ and $\theta_{k}$ is the dispersion parameter of sector $k$.
+\end{tcolorbox}
+
+\begin{tcolorbox}
+	\hypertarget{As2GEV}{\paragraph{Assumption 2}} Let $\psi_{i,a}$ and $\psi_{i,n}$ be drawn from the correlated bivariate Fr\'{e}chet distribution
+	\begin{equation*}
+		G_{i}(\psi_{i,a},\psi_{i,n}) = \exp{\left[-\left\{\left(T_{i,a}\psi_{i,a}^{-\kappa_{i}}\right)^{\frac{1}{1-\rho}} + \left(T_{i,n}\psi_{i,n}^{-\kappa_{i}}\right)^{\frac{1}{1-\rho}}\right\}^{1-\rho}\right]}, \quad \rho \in [0,1)
+	\end{equation*}
+	where $T_{i,a}$ and $T_{i,n}$ are the scale parameter of agricultural sector and non-agricultural sector, respectively, $\kappa_{i}$ is the dispersion parameter, and $\rho$ is the cross-sector correlation of worker ability.
+\end{tcolorbox}
+
+I technically argue that with these assumptions, I can generate the model as follows.
+\begin{align*}
+	\text{Bilateral trade flow}_{n \to i} \quad & \lambda_{ni,k}(\bm{w_{n,k}}) = \frac{Z_{n,k}\left(\tau_{ni,k}w_{n,k}\right)^{-\theta_{k}}}{\sum_{j}Z_{j,k}\left(\tau_{ji,k}w_{j,k}\right)^{-\theta_{k}}} \\
+	\text{Employment share} \quad & \pi_{i,k}(\bm{w_{i}}) = \frac{\left(T_{i,k}w_{i,k}^{\kappa_{i}}\right)^{\frac{1}{1-\rho}}}{\sum_{k'}\left(T_{i,k'}w_{i,k'}^{\kappa_{i}}\right)^{\frac{1}{1-\rho}}}
+\end{align*}
+
+More importantly, through out these equations, I calibrate the model with real datasets to obtain structural parameters such as $Z_{i,k}, \kappa_{i}, T_{i,k}$, etc.. With the calibrated parameters, I can calculate the food insecure share of country $i$:
+\begin{equation*}
+	FI_{i} = \exp{\left[-\left(\frac{\Phi_{i}}{P_{i,a}\overline{a}}\right)^{\kappa_{i}}\right]}
+\end{equation*}
+Simply speaking, it calculates the share of those who cannot afford food; $P_{i,a}$ is a price index and $\overline{a}$ is the subsistence food requirement.
+
+\subsection{Solve the Model}
+
+\subsubsection{Notation}
+
+\hyperref[tab:notation]{Table~\ref*{tab:notation}} presents indices, variabels, and parameters. Based on \textcite{alvarez2007general}, we solve this model with wages, $w_{i,k}$.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Notation}
+	\label{tab:notation}
+	\small
+	\begin{tabular}{@{}ll@{}}
+		\toprule
+		Symbol & Meaning \\
+		\midrule
+		\multicolumn{2}{@{}l}{\emph{Indices}} \\
+		$i, n, j$ & Countries ($N = 151$); in $\lambda_{ni,k}$, $n$ exports to $i$ \\
+		$k \in \{a, n\}$ & Sectors: agriculture (food) and non-agriculture \\
+		$\omega$ & Varieties within a sector \\
+		$b,\ r$ & Base and reference country (USA) \\
+		\midrule
+		\multicolumn{2}{@{}l}{\emph{Endogenous variables}} \\
+		$w_{i,k}$ & Wage per efficiency unit of labor \\
+		$\lambda_{ni,k}$ & Share of $i$'s spending on sector $k$ goods from $n$ \\
+		$\pi_{i,k}$ & Share of workers employed in sector $k$ \\
+		$L_{i,k}$ & Efficiency units of labor supplied to sector $k$ \\
+		$P_{i,k}$ & Price index of sector $k$ \\
+		$\Phi_{i}$ & Scale of the income distribution \\
+		$I_{i},\ Y_{i},\ E_{i}$ & Labor income, total income, spending ($E_i = Y_i + D_i$) \\
+		$X_{i,k}$ & Spending on sector $k$ \\
+		$FI_{i}$ & Food-insecure share: income below $P_{i,a}\overline{a}$ \\
+		\midrule
+		\multicolumn{2}{@{}l}{\emph{Parameters}} \\
+		$Z_{i,k}$ & Productivity (technology) of country $i$ in sector $k$ \\
+		$\theta_{k}$ & Trade elasticity (dispersion of variety productivity) \\
+		$\tau_{ni,k}$ & Iceberg trade cost from $n$ to $i$ ($\tau_{ii,k}=1$) \\
+		$t^{X}_{ni,k},\ t^{M}_{ni,k}$ & Export tax (by $n$), import tariff (by $i$) \\
+		$T_{i,k}$ & Scale of worker ability in sector $k$ \\
+		$\kappa_{i}$ & Dispersion of worker ability (higher $=$ more equal) \\
+		$\rho$ & Correlation of worker ability across sectors \\
+		$\overline{a}$ & Subsistence food requirement \\
+		$\nu$ & Weight on non-food consumption \\
+		$L_{i},\ D_{i}$ & Number of workers; trade deficit \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsubsection{Note for the Algorithm}
+
+\paragraph{Equilibrium conditions.} Given parameters, an equilibrium is a set of wages $\bm{w}=\{w_{i,k}\}$ such that labor demand equals labor supply in every country and sector:
+\begin{align*}
+	\text{Labor market clearing} \quad & w_{i,k}L_{i,k} = \sum_{n}\frac{\lambda_{in,k}}{(1+t^{X}_{in,k})(1+t^{M}_{in,k})}X_{n,k} \\
+	\text{Labor supply} \quad & L_{i,k} = \Gamma_{i}\,\pi_{i,k}^{\,1-\frac{1-\rho}{\kappa_{i}}}\,L_{i}, \qquad \Gamma_{i}\equiv\Gamma\!\left(1-\tfrac{1}{\kappa_{i}}\right) \\
+	\text{Income} \quad & I_{i}=\Gamma_{i}\Phi_{i}L_{i}, \qquad \Phi_{i}=\Big[\sum_{k}\big(T_{i,k}w_{i,k}^{\kappa_{i}}\big)^{\frac{1}{1-\rho}}\Big]^{\frac{1-\rho}{\kappa_{i}}} \\
+	\text{Spending} \quad & E_{i}=Y_{i}+D_{i}, \qquad X_{i,a}=\tfrac{1}{1+\nu}E_{i}+\tfrac{\nu}{1+\nu}P_{i,a}\overline{a}L_{i}, \qquad X_{i,n}=E_{i}-X_{i,a} \\
+	\text{Price index} \quad & P_{i,k}=\gamma_{k}\Big[\sum_{n}Z_{n,k}\big(\tilde{\tau}_{ni,k}w_{n,k}\big)^{-\theta_{k}}\Big]^{-1/\theta_{k}}, \qquad \tilde{\tau}_{ni,k}=\tau_{ni,k}(1+t^{X}_{ni,k})(1+t^{M}_{ni,k}) \\
+	\text{Normalization} \quad & \textstyle\sum_{i}I_{i}=1
+\end{align*}
+
+\begin{tcolorbox}
+	\paragraph{Algorithm (nested fixed point)}
+	\begin{enumerate}
+		\item[0.] \textbf{Guess} wages $\bm{w}^{(0)}$ and the unknown parameters $(Z_{i,a},\overline{a})^{(0)}$.
+		\item[1.] \textbf{Inner loop: wages.} Holding parameters fixed, raise wages where labor is in excess demand and lower them where it is in excess supply,
+		\begin{equation*}
+			w_{i,k}\leftarrow w_{i,k}\Big(1+\eta\,\frac{\text{ED}_{i,k}(\bm{w})}{L_{i,k}}\Big),\qquad \text{until}\ \max_{i,k}\Big|\tfrac{\text{ED}_{i,k}}{L_{i,k}}\Big|<10^{-10}.
+		\end{equation*}
+		\item[2.] \textbf{Outer loop: parameters.} Given the equilibrium wages, update $(Z_{i,a},\overline{a})$ so the model reproduces the data targets (Table~\ref{tab:calib}).
+		\item[3.] \textbf{Repeat} 1--2 until the parameters stop changing ($<10^{-9}$ in logs).
+		\item[4.] \textbf{Back out} the remaining parameters ($Z_{i,n}$, $\tau_{ni,k}$) in closed form, then compute $FI_{i}$.
+	\end{enumerate}
+	\vspace{-0.5em}
+	\begin{equation*}
+		\underbrace{\bm{w}^{*}=\mathcal{T}\big(\bm{w}^{*};\,Z_{a},\overline{a}\big)}_{\text{inner loop}}
+		\qquad\Longleftrightarrow\qquad
+		\underbrace{(Z_{a},\overline{a})=\mathcal{U}\big(\bm{w}^{*}\big)}_{\text{outer loop}}
+	\end{equation*}
+\end{tcolorbox}
+
+\subsubsection{Data Description}
+
+Since our model covers countries as many as possible, we pick 151 countries which have all the datasets. \hyperref[tab:data]{Table~\ref*{tab:data}} and \ref{tab:summary} summarize the data. As the first row in \hyperref[tab:summary]{Table~\ref*{tab:summary}} shows, the trade data covers almost 80\% of world trade values while a half of bilateral trade flows is zero within the data.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Data sources (base year 2005, 151 countries, 2 sectors)}
+	\label{tab:data}
+	\small
+	\begin{tabular}{@{}llll@{}}
+		\toprule
+		Model object & Data & Source & Note \\
+		\midrule
+		$\lambda_{ni,k}$ & Bilateral trade shares & BACI (CEPII) & HS 89 (ships) excluded \\
+		$\lambda_{ii,k}$ & Home share $=$ gross output $-$ exports & FAOSTAT, WDI & \\
+		$Y_{i,a}$ & Food gross output & FAOSTAT & \\
+		$Y_{i,n}$ & Non-food gross output & WDI & value added $\to$ gross output (Tombe) \\
+		$g_{i,k}$ & Real output per worker, rel.\ to USA & FAOSTAT, PWT 11.0 & resource rents removed \\
+		$L_{i}$, $\pi_{i,a}$ & Employment, ag.\ employment share & PWT 11.0, WDI & \\
+		$\kappa_{i}$ & Gini coefficient & World Bank PIP & nearest year, 1995--2015 \\
+		$\phi_{US}$ & Food expenditure share, USA & ICP 2005 & farm-gate ($\times 0.15$) \\
+		$D_{i}$ & Trade deficit & BACI & share of world income \\
+		$FI_{i}$ (check) & Prevalence of undernourishment & FAO via WDI & 2004--06 average \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+	\centering
+	\caption{Summary statistics}
+	\label{tab:summary}
+	\small
+	\begin{tabular}{@{}lcc@{}}
+		\toprule
+		& Food ($a$) & Non-food ($n$) \\
+		\midrule
+		Share of world trade kept in sample & 75.5\% & 79.1\% \\
+		Home share $\lambda_{ii,k}$, median & 0.810 & 0.856 \\
+		Zero bilateral flows & 50.4\% & 27.0\% \\
+		90/10 ratio of output per worker & 36.0 & 9.9 \\
+		\midrule
+		$\kappa_{i}$: min / median / max & \multicolumn{2}{c}{1.03 / 1.74 / 2.89} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsubsection{Parameters and Calibration}
+
+First, \hyperref[tab:fixed]{Table~\ref*{tab:fixed}} provides the parameters I bring from outside of the model. All the parameters given passes my simple toy model exercises. Second, from the model structure, I can also derive several parameters and values for calibration, which are introduced in  \hyperref[tab:calib]{Table~\ref*{tab:calib}}. And those parameters and values are calculated outside of the inner loop--solving the model by wages.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Fixed parameters}
+	\label{tab:fixed}
+	\small
+	\begin{tabular}{@{}llll@{}}
+		\toprule
+		Parameter & Meaning & Value & Source \\
+		\midrule
+		$\theta_{a}$, $\theta_{n}$ & Trade elasticity & 4.06, 4.63 & \textcite{tombe2015missing} \\
+		$\sigma_{k}$ & Within-sector substitution (enters $\gamma_{k}$ only) & 2 & \\
+		$\rho$ & Correlation of worker ability across sectors & 0.24 & \textcite{lagakos2013selection}
+		\\
+		$\nu$ & Non-food weight; long-run food share $1/(1+\nu)$ & 199 & From the simple model calibration
+		\\
+		$T_{i,k}$ & Sector ability scale & 1 & normalization \\
+		$b=r$ & Base and reference country & USA & \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+	\centering
+	\caption{Calibrated parameters}
+	\label{tab:calib}
+	\small
+	\begin{tabular}{@{}lll@{}}
+		\toprule
+		Parameter & Target & Method \\
+		\midrule
+		$\kappa_{i}$ & Gini & closed form, outside the model, eq.~(C1) \\
+		$Z_{i,a}$ & $g_{i,a}$ & outer loop, eq.~(C2) \\
+		$\overline{a}$ & $\phi_{US}$ & outer loop, eq.~(C3) \\
+		$Z_{i,n}$ & $g_{i,n}$ & closed form after convergence, eq.~(C2) \\
+		$\tau_{ni,k}$ & $\lambda_{ni,k}$ & closed form after convergence, eq.~(C4) \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{align}
+	\kappa_{i} &= \frac{\pi}{\sqrt{6}\,s_{i}}, \qquad s_{i}=\sqrt{2}\,\mathcal{N}^{-1}\!\Big(\frac{G_{i}+1}{2}\Big) \tag{C1} \\
+	Z_{i,k} &= \Bigg[\frac{\Gamma_{b}\Phi_{b}}{\Gamma_{i}\Phi_{i}}\cdot\frac{w_{i,k}}{w_{b,k}}\cdot\Big(\frac{\lambda_{ii,k}}{\lambda_{bb,k}}\Big)^{1/\theta_{k}}\cdot\frac{1}{g_{i,k}}\Bigg]^{\theta_{k}}, \qquad Z_{b,k}=1 \tag{C2} \\
+	\overline{a} &= \frac{(1+\nu)\,\phi_{r}-1}{\nu}\cdot\frac{Y_{r}}{P_{r,a}L_{r}} \tag{C3} \\
+	\tau_{ni,k} &= \frac{1}{(1+t^{X}_{ni,k})(1+t^{M}_{ni,k})}\cdot\frac{w_{i,k}}{w_{n,k}}\Big(\frac{Z_{n,k}}{Z_{i,k}}\Big)^{1/\theta_{k}}\Big(\frac{\lambda_{ii,k}}{\lambda_{ni,k}}\Big)^{1/\theta_{k}}, \qquad \tau_{ni,k}\geq 1 \tag{C4}
+\end{align}
+where $G_{i}$ is the Gini coefficient, $\mathcal{N}^{-1}$ is the standard normal quantile function, and $s_{i}$ is the implied standard deviation of log income under lognormality. A zero trade flow implies $\tau_{ni,k}=\infty$. \hyperref[tab:outcome]{Table~\ref*{tab:outcome}} shows the calibration result. I obtain the subsistence requirement parameter, $\overline{a}$ from the US data, and outer loop converges in 96 iterations. For validation tests, the maximum gap between re-calculated trade shares with estimates and data is small enough to validate, and the wages solving the model and the wages forward solved are close enough. I talk about the last row in the next section as a limitation.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Calibration outcome}
+	\label{tab:outcome}
+	\small
+	\begin{tabular}{@{}ll@{}}
+		\toprule
+		Item & Value \\
+		\midrule
+		Subsistence requirement $\overline{a}$ & 0.054 \\
+		Outer iterations to convergence & 96 \\
+		Trade shares reproduced (max error) & $7.8\times10^{-16}$ \\
+		Wages reproduced by forward solve (max error) & $1\times10^{-11}$ \\
+		Pairs with $\tau<1$ set to 1 (food / non-food) & 318 / 1{,}147 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsection{Model Fit}
+
+To check the fitness of my model, I use two untargeted variables: agricultural employment shares and food insecure shares, which are the endogenous variables.
+
+\subsubsection{Agricultural Employment Share}
+
+We can calculate agricultural employment shares with normalization $T_{i,k} = 1$.
+A comparison of the model calculation to the data values is given in \hyperref[tab:fit_agemp]{Table~\ref*{tab:fit_agemp}}. There is a huge gap between them, which implies that the model does not fit the data well. However, it can be also observed in \textcite{lagakos2013selection}, 58\% against 78\%, because the agricultural employment data count partial employment as well. If I accept the level difference, roughly a thrid, the correlations prove us a good fitness of my model. Specifically, the Spearmon correlation, which mainly takes ranks of random variables, returns 0.93.
+\begin{table}[htbp]
+	\centering
+	\caption{Fit of the model: agricultural employment share}
+	\label{tab:fit_agemp}
+	\small
+	\begin{tabular}{@{}lcccc@{}}
+		\toprule
+		& Model & Data & Model / Data & $N$ \\
+		\midrule
+		Median & 0.066 & 0.222 & 0.30 & 151 \\
+		\midrule
+		\multicolumn{5}{@{}l}{\emph{Mean by income quartile}} \\
+		Q1 (poorest) & 0.274 & 0.609 & 0.45 & 37 \\
+		Q2           & 0.123 & 0.358 & 0.34 & 38 \\
+		Q3           & 0.052 & 0.154 & 0.34 & 38 \\
+		Q4 (richest) & 0.020 & 0.070 & 0.29 & 38 \\
+		\midrule
+		Pearson correlation  & \multicolumn{4}{c}{0.84} \\
+		Spearman correlation & \multicolumn{4}{c}{0.93} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\hyperref[fig:agemp]{Table~\ref*{fig:agemp}} visualizes the fitness of the model. In Panel (a), almost every points lie below the 45-degree line, which is resulted from the level difference--shown in Panel (b) clearly. The $x$-axis of the Panel (b) graph is log real GDP per worker, relative to the USA. If we plot accroding to the variable, the model calculation and data have a very similar shape in different level. For this matter, my future work should solve the model without normalizing $T_{i,k}$, which is a scale parameter of the worker productivity distribution in \hyperlink{As2GEV}{Assumption 2}.
+
+ \begin{figure}[H]
+	\caption{Agricultural Employment Share: Model vs.\ Data}
+	\centering
+	\includegraphics[width = 140mm]{fig_fit_agemp.pdf}
+	\label{fig:agemp}
+\end{figure}
+
+
+\subsubsection{Food Insecure Share}
+
+More importantly, \hyperref[tab:fit_FI]{Table~\ref*{tab:fit_FI}} shows the fitness of the model. Here we employ the prevalence of undernourishment (PoU), estimated by the Food and Agriulture Organization (FAO) of the United Nations. It estimates the share of those who are not able to take enough energy from food in each country. Note that the number of countries depends on the data availability. The similar problem with the agricultural employment shares arises here as well. But this is a predicted problem because the PoU is estimated based on every individual's daily calories intake while my model calculate based on affordability. And the PoU does not provide exact values of countries who poses less than 2.5\% PoU. Thus, I put more emphasis on ranks. \\
+The last row records the number of countries having less than 1\%. The Spearman correlation gives much higher correlation coefficient than the Pearson correlation which excludes countries having less than 2.5\% in the PoU dataset.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Fit of the model: food-insecure share and prevalence of undernourishment}
+	\label{tab:fit_FI}
+	\small
+	\begin{tabular}{@{}lccc@{}}
+		\toprule
+		& Model $FI_{i}$ & PoU & $N$ \\
+		\midrule
+		Median & 0.000 & 0.074 & 139 \\
+		\midrule
+		\multicolumn{4}{@{}l}{\emph{Mean by income quartile}} \\
+		Q1 (poorest) & 0.170 & 0.251 & 35 \\
+		Q2           & 0.043 & 0.132 & 33 \\
+		Q3           & 0.041 & 0.068 & 37 \\
+		Q4 (richest) & 0.000 & 0.039 & 34 \\
+		\midrule
+		Pearson correlation$^{a}$ & \multicolumn{2}{c}{0.59} & 106 \\
+		Spearman correlation      & \multicolumn{2}{c}{0.84} & 139 \\
+		Countries with model $FI_{i} < 0.01$ & \multicolumn{2}{c}{104} & 139 \\
+		\bottomrule
+	\end{tabular}
+	\par\smallskip
+	\parbox{0.85\linewidth}{\footnotesize \emph{Notes:} Model values at the calibrated equilibrium. PoU is the FAO prevalence of undernourishment, 2004--06 average; 33 countries are reported at the 2.5\% floor, and PoU is unavailable for 12 sample countries (BDI, BHS, BRN, BTN, JPN, LAO, LSO, MDV, PSE, QAT, SDN, YEM). Quartiles of log real GDP per worker. $^{a}$Countries with PoU above the 2.5\% floor.}
+\end{table}
+
+\hyperref[fig:FIvsPoU]{Figure~\ref*{fig:FIvsPoU}} and \ref{fig:FIfit} visualizes the comparison of the food insecure shares of the model to the PoU. \hyperref[fig:FIvsPoU]{Figure~\ref*{fig:FIvsPoU}} shows the direct comparison which proves that the model is far off from the data. However, \hyperref[fig:FIfit]{Figure~\ref*{fig:FIfit}} gives a different view of the model fitness. The plot of the food insecure shares from the model by their ranks against ranks in the PoU, Panel (a) shows that they are closely related, also being able to see by the Spearman correlation, 0.84. Panel (b) shows the comparison of the shares categorized by income quartiles.
+
+ \begin{figure}[H]
+	\caption{Food-Insecure Share vs.\ Prevalence of Undernourishment: Levels}
+	\centering	
+	\includegraphics[width = 140mm]{fig_FI_vs_PoU.pdf}
+	\label{fig:FIvsPoU}
+\end{figure}
+
+ \begin{figure}[H]
+	\caption{Food-Insecure Share vs.\ Prevalence of Undernourishment: Ranks and Income Quartiles}
+	\centering
+	\includegraphics[width = 140mm]{fig_fit_FI.pdf}
+	\label{fig:FIfit}
+\end{figure}
+
+\subsubsection{Identifiability and Limitations}
+
+While solving the model, I find that there are 1,465 iceberg costs, $\tau_{in,k}$ less than one out of 45,300, around 5.4\%. (See \hyperref[tab:outcome]{Table~\ref*{tab:outcome}} ). This means that these corresponding trade flows are cheaper to ship to country $n$ than to sell it at home $i$. This proves that estimated prices and trade shares do not match properly. Thus, I just treat these iceberg trade costs as one, and the results are based on this setting. To solve this problem, I will separate service sector from the non-food sector because we do not regard service sector as a tradable sector. However, for the sake of time, in this project, we want to more focus on the food insecure shares.
+
+Moreover, I calibrate the subsistence food requirement parameter, $\overline{a}$, from the USA farm-gate data, which is the USDA's farm share of the food dollar: food and non-alcoholic beverages bought for home. This is a combined number from ICP and USDA, which is very low, 0.0072, which makes $\overline{a}$ too low and sensitive, specifically for the lowest income countries. In the future work, I will consider changing reference country or different measure from the USA.
+
+\subsection{Model Details} \label{modeldetails}
+
+\paragraph{Preference} For simplicity, we have the identical preference across workers:
+\begin{equation*}
+	U_{i} = \ln\left(C_{i,a} - \overline{a}\right) + \nu\ln{C_{i,n}}
+\end{equation*}
+subject to
+\begin{equation*}
+	P_{i,a}C_{i,a} + P_{i,n}C_{i,n} \leq Y_{i}.
+\end{equation*}
+And $C_{i,k}$ is the CES utility aggregator across varieties $\omega \in \Omega_{i,k}$ within industry $k$.
+\begin{equation*}
+	C_{i,k} = \left(\int_{\omega \in \Omega_{i,k}}q(\omega)^{\frac{\sigma_{k}-1}{\sigma_{k}}}\; d\omega \right)^{\frac{\sigma_{k}}{\sigma_{k}-1}}
+\end{equation*}
+By F.O.C, we can obtain
+\begin{align*}
+	C_{i,a} & = \frac{Y_{i} + \nu\overline{a}P_{i,a}}{(1+\nu)P_{i,a}L_{i}} \\
+	C_{i,n} & = \frac{\nu}{1+\nu}\left(\frac{Y_{i} - P_{i,a}\overline{a}L_{i}}{P_{i,n}}\right)
+\end{align*}
+where $P_{i,k} = \left[\int_{\Omega_{i,k}}p_{i,k}\left(\omega\right)^{1-\sigma_{k}} \; d\omega\right]^{\frac{1}{1-\sigma_{k}}}.$
+\paragraph{Production} Firms produce agricultural goods and non-agricultural goods. Firms in industry $k$ in country $i$ sell good $\omega$ to country $n$ at price
+\begin{equation*}
+	p_{ni,k}(\omega) = \frac{\tau_{ni,k}w_{n,k}}{z_{n,k}(\omega)}
+\end{equation*}
+Note that we will introduce border policies in the equilibrium definition.
+\begin{tcolorbox}
+	\hypertarget{As1GEV}{\paragraph{Assumption 1}} In each country $i$ and industry $k$ there is a continuum of varieties $\omega$. Productivity is drawn independently across varieties from
+	\begin{equation*}
+		F_{i,k}(z) \equiv \Pr\left\{z_{i,k}(\omega) \leq z\right\} = \exp{\left\{-Z_{i,k}z^{-\theta_{k}}\right\}}
+	\end{equation*}
+	where $Z_{i,k}$ is the scale parameter of country $i$ and sector $k$ and $\theta_{k}$ is the dispersion parameter of sector $k$.
+\end{tcolorbox}
+As we show before, with \hyperlink{As1GEV}{Assumption 1}, we can derive the expenditure share on goods sourced from country $n$ to $i$:
+\begin{equation*}
+	\lambda_{ni,k}(\bm{w_{n,k}}) = \frac{Z_{n,k}\left(\tau_{ni,k}w_{n,k}\right)^{-\theta_{k}}}{\sum_{j}Z_{j,k}\left(\tau_{ji,k}w_{j,k}\right)^{-\theta_{k}}}
+\end{equation*}
+Denote the demand for efficiency units in sector $k$ in country $i$ to be $E_{i,k}^{D}(\bm{w_{i,k}})$. Then, goods market clearing condition can be written as follows.
+\begin{equation*}
+	\underbrace{w_{i,k}E_{i,k}^{D}}_\text{wage payment} = \underbrace{\sum_{n=1}^{N}\lambda_{in,k}(\bm{w_{i,k}}) \cdot X_{n,k}}_\text{total sale}.
+\end{equation*}
+And the price index is
+\begin{equation*}
+	P_{i,k} = \Gamma\left(1 - \frac{\sigma_{k}-1}{\theta_{k}}\right)^{\frac{1}{1-\sigma_{k}}}\left(\sum_{j}Z_{j,k}\left(\tau_{ji,k}w_{j,k}\right)^{-\theta_{k}}\right)^{-\frac{1}{\theta_{k}}}
+\end{equation*}
+\paragraph{Labor Supply}
+\begin{tcolorbox}
+	\hypertarget{As2GEV}{\paragraph{Assumption 2}} Let $\psi_{i,a}$ and $\psi_{i,n}$ be drawn from the correlated bivariate Fr\'{e}chet distribution
+	\begin{equation*}
+		G_{i}(\psi_{i,a},\psi_{i,n}) = \exp{\left[-\left\{\left(T_{i,a}\psi_{i,a}^{-\kappa_{i}}\right)^{\frac{1}{1-\rho}} + \left(T_{i,n}\psi_{i,n}^{-\kappa_{i}}\right)^{\frac{1}{1-\rho}}\right\}^{1-\rho}\right]}, \quad \rho \in [0,1)
+	\end{equation*}
+	where $T_{i,a}$ and $T_{i,n}$ are the scale parameter of agricultural sector and non-agricultural sector, respectively, $\kappa_{i}$ is the dispersion parameter, and $\rho$ is the cross-sector correlation of worker ability.
+\end{tcolorbox}
+Denote a set of labor allocation to industry $k$ to be $\Psi_{i,k}$.
+\begin{equation*}
+	\Psi_{i,k} = \left\{\left. (\psi_{i,k},\psi_{i,-k}) \right| w_{i,k}\psi_{i,k} \geq w_{i,-k}\psi_{i,-k} \right\}
+\end{equation*}
+Then, with \hyperlink{As2GEV}{Assumption 2}, the share of workers in country $i$ in industry $k$ can be derived
+\begin{equation*}
+	\pi_{i,k}(\bm{w_{i}}) = \int_{\Psi_{i,k}} \; d G_{i}(\psi_{a},\psi_{n}) = \frac{\left(T_{i,k}w_{i,k}^{\kappa_{i}}\right)^{\frac{1}{1-\rho}}}{\sum_{k'}\left(T_{i,k'}w_{i,k'}^{\kappa_{i}}\right)^{\frac{1}{1-\rho}}}
+\end{equation*}
+where 
+\begin{equation*}
+	G_{i}(\psi_{a}) \equiv G_{i}(\psi_{a},\infty) = \exp{\left\{-T_{i,a}\psi_{a}^{-\kappa_{i}}\right\}}
+\end{equation*}
+so does for other industries. Denote the supply for efficiency units in sector $k$ in country $i$ to be $E_{i,k}^{S}(\bm{w_{i}})$.
+\begin{equation*}
+	E_{i,k}^{S} = L_{i}\int_{\Psi_{i,k}}\psi_{i,k} \; dG_{i}(\psi_{i,a},\psi_{i,n}) = \Gamma\left(\frac{\kappa_{i} - 1}{\kappa_{i}}\right)T_{i,k}^{\frac{1}{\kappa_{i}}}\pi_{i,k}^{1 - \frac{1-\rho}{\kappa_{i}}}L_{i} 
+\end{equation*}
+\begin{enumerate}
+	\item Expected productivity
+	\begin{equation*}
+		E_{i,k}^{S} = \underbrace{\Gamma\left(\frac{\kappa_{i}-1}{\kappa_{i}}\right)T_{i,k}^{\frac{1}{\kappa_{i}}}\pi_{i,k}^{-\frac{1-\rho}{\kappa_{i}}}}_\text{$E\left[\left. \psi_{k} \right| \psi_{k}w_{i,k} \geq \psi_{-k}w_{i,-k}\right] \equiv e_{i,k}$}\underbrace{\pi_{i,k}}_\text{$\int dG_{i}(\psi_{a},\psi_{n})$}\underbrace{L_{i}}_\text{population}
+	\end{equation*}
+	\item Expected income per worker
+	\begin{equation}
+		\begin{aligned}
+			\frac{w_{i,k}E_{i,k}^{S}}{\pi_{i,k}L_{i}} = w_{i,k} \cdot e_{i,k} & = w_{i,k} \cdot \left[\Gamma\left(\frac{\kappa_{i}-1}{\kappa_{i}}\right)T_{i,k}^{\frac{1}{\kappa_{i}}}\left\{\frac{\left(T_{i,k}w_{i,k}^{\kappa_{i}}\right)^{\frac{1}{1-\rho}}}{\sum_{k'}\left(T_{i,k'}w_{i,k'}^{\kappa_{i}}\right)^{\frac{1}{1-\rho}}}\right\}^{-\frac{1-\rho}{\kappa_{i}}}\right] \\
+			& = \Gamma\left(\frac{\kappa_{i}-1}{\kappa_{i}}\right)\Phi_{i} \label{eq:main_labor_supply}
+		\end{aligned}
+	\end{equation}
+	where $\Phi_{i} = \left[\displaystyle\sum_{k'}\left(T_{i,k'}w_{i,k'}^{\kappa_{i}}\right)^{\frac{1}{1-\rho}}\right]^{\frac{1-\rho}{\kappa_{i}}}$. Thus the expected income per worker is equalized across industries.
+\end{enumerate}
+
+\paragraph{Food Insecure} We define `food-insecure' as $FI_{i}$, referring to the share of workers in country $i$ who cannot afford the subsistence basket.
+\begin{equation*}
+	FI_{i} = \Pr\left\{\max_{k}w_{i,k}\psi_{i,k} < P_{i,a}\overline{a}\right\} = \Pr\left\{w_{i,a}\psi_{i,a} \leq P_{i,a}\overline{a}, \quad w_{i,n}\psi_{i,n} \leq P_{i,a}\overline{a}\right\} = G_{i}\left(\frac{P_{i,a}\overline{a}}{w_{i,a}}, \frac{P_{i,a}\overline{a}}{w_{i,n}}\right)
+\end{equation*}
+where
+\begin{align*}
+	G_{i}\left(\frac{P_{i,a}\overline{a}}{w_{i,a}}, \frac{P_{i,a}\overline{a}}{w_{i,n}}\right) & = \exp{\left[-\left\{\left(T_{i,a}\left(\frac{P_{i,a}\overline{a}}{w_{i,a}}\right)^{-\kappa_{i}}\right)^{\frac{1}{1-\rho}} + \left(T_{i,n}\left(\frac{P_{i,a}\overline{a}}{w_{i,n}}\right)^{-\kappa_{i}}\right)^{\frac{1}{1-\rho}}\right\}^{1-\rho}\right]} \\
+	& = \exp{\left[-\left\{\left(T_{i,a}w_{i,a}^{\kappa_{i}}\right)^{\frac{1}{1-\rho}}\left(P_{i,a}\overline{a}\right)^{-\frac{\kappa_{i}}{1-\rho}} + \left(T_{i,n}w_{i,n}^{\kappa_{i}}\right)^{\frac{1}{1-\rho}}\left(P_{i,a}\overline{a}\right)^{-\frac{\kappa_{i}}{1-\rho}}\right\}^{1-\rho} \right]} \\
+	& = \exp{\left[-\left\{\sum_{k}\left(T_{i,k}w_{i,k}^{\kappa_{i}}\right)^{\frac{1}{1-\rho}}\right\}^{1-\rho}\left(P_{i,a}\overline{a}\right)^{-\kappa_{i}}\right]} = \exp{\left[-\left(\frac{\Phi_{i}}{P_{i,a}\overline{a}}\right)^{\kappa_{i}}\right]}
+\end{align*}
