@@ -1,7 +1,7 @@
 # Food Security Tariff — Fall 2026 STAT681 Final Project
 
 Replication package for the STAT681 final project write-up (`writeup/`).
-Author: JaeSeok, Indiana University.
+Author: JaeSeok Oh, Indiana University.
 
 ## Overview
 
