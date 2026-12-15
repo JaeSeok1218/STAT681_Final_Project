@@ -1,29 +1,17 @@
 %% Main Toy Model - Roy Selection and an EK Economy with Stone-Geary Preference
-%
-% Combining Roy selection and EK trade
-%   We are going to solve the model with closed form
-%   trade and employment share blocks, given wages.
-%
-% =============================================================================
 
 clear; clc;
 
-% [replication package] paths relative to the package root
 ROOT = fullfile(fileparts(mfilename('fullpath')), '..', '..');
 
-%data = load("Main_Data.mat");
 data = load(fullfile(ROOT, 'data', 'model', 'Main_Data_2005.mat'));
 
-% pre-calculation
-% kappa_i = pi ./ (sqrt(6) * sdlnW_i);
-
-% Parameters from data and initial guesses
 Z_a   = ones(data.N,1);   abar = 0;
-w_ik = repmat(1 ./ data.incr_i, 1, data.K);   % income per worker relative to the USA
+w_ik = repmat(1 ./ data.incr_i, 1, data.K);
 
 %% Solve model
 
-eta_out = 0.2;                                    % try 0.1-0.3
+eta_out = 0.2;
 for ell = 1:500
     sol  = solve_wages(@(w) inner_solver(Z_a, abar, w, data), w_ik);
     w_ik = sol.w_ik;
@@ -35,7 +23,6 @@ for ell = 1:500
 
     [Z_new, abar_new] = update_params(sol, data);
 
-    % damped updates (in logs); abar starts at 0, so take its first value directly
     Z_a  = exp((1-eta_out)*log(Z_a) + eta_out*log(Z_new));
     if abar == 0
         abar = eta_out*abar_new;
@@ -44,8 +31,6 @@ for ell = 1:500
     end
 
     dZ = max(abs(log(Z_new./Z_a)));  da = abs(log(abar_new/abar));
-    %fprintf('outer %3d: dZ %.2e  dabar %.2e  R %.2f  P_S/P_N %.3f\n', ell, dZ, da, ...
-            %(sol.Gamma_i(1)*sol.Phi_i(1))/(sol.Gamma_i(2)*sol.Phi_i(2)), sol.P_ia(2)/sol.P_ia(1));
     fprintf('outer %3d: dZ %.2e  dabar %.2e  abar %.4g  inner iter %d  min (Y - P_a*abar*L)/Y %.3f\n', ...
              ell, dZ, da, abar, sol.iter, min(sup ./ sol.Yout.Y));
     if dZ < 1e-9 && da < 1e-9, break; end
@@ -56,15 +41,12 @@ fprintf('New');
 b = data.b;  N = data.N;  K = data.K;  th = data.theta_k;
 lam = data.lamda_ink_3D;  GP = sol.Gamma_i.*sol.Phi_i;
 
-% Z_{i,n} (closed form, sector 2)
 lam_iin = diag(lam(:,:,2));
 Z_n = ((GP(b)./GP) .* (sol.w_ik(:,2)./sol.w_ik(b,2)) ...
     .* (lam_iin./lam_iin(b)).^(1/th(2)) ./ data.g_ik(:,2)).^th(2);
 Z_n(b) = 1;
 Z_ik = [Z_a, Z_n];
 
-% trade costs: tilde-tau_{ni,k} = (w_ik/w_nk)(Z_nk/Z_ik)^(1/th)(lam_ii/lam_ni)^(1/th), then remove taxes
-%   tau(n,i,k): exporter n -> importer i. A zero flow (lam = 0) gives tau = Inf.
 tau = ones(N,N,K);
 for k = 1:K, for n = 1:N, for i = 1:N
             if n ~= i
@@ -74,7 +56,6 @@ for k = 1:K, for n = 1:N, for i = 1:N
             end
 end, end, end
 
-% --- tau: zero flows and the tau >= 1 floor  [O2, D19] ---------------------
 offd  = repmat(~eye(N), 1, 1, K);
 isInf = isinf(tau) & offd;
 below = tau < 1 & offd;
@@ -84,17 +65,17 @@ fprintf('tau < 1 before the floor: food %d, non-food %d pairs\n', ...
         nnz(below(:,:,1)), nnz(below(:,:,2)));
 if any(below(:))
     idx = find(below);
-    [~, o] = sort(tau(idx));                       % most severe first
+    [~, o] = sort(tau(idx));
     idx = idx(o(1:min(10, numel(o))));
     [ex, im, kk] = ind2sub(size(tau), idx);
     disp(table(string(data.country(ex)), string(data.country(im)), kk, tau(idx), ...
          'VariableNames', {'exporter', 'importer', 'sector', 'tau'}));
 end
-tau_raw = tau;                                     % keep the unfloored tau (for the code check in C3)
+tau_raw = tau;
 tau(below) = 1;
 
-cntI = squeeze(sum(below, 1));      % N x K: pairs below 1, by IMPORTER
-cntE = squeeze(sum(below, 2));      % N x K: by EXPORTER
+cntI = squeeze(sum(below, 1));
+cntE = squeeze(sum(below, 2));
 [~, oI] = sort(sum(cntI, 2), 'descend');
 [~, oE] = sort(sum(cntE, 2), 'descend');
 disp(table(string(data.country(oI(1:15))), cntI(oI(1:15),1), cntI(oI(1:15),2), ...
@@ -109,10 +90,8 @@ for k = 1:K
             k, median(t(f)), prctile_(t(f), 0.1), prctile_(t(f), 0.9));
 end
 
-% --- food insecurity --------------------------------------------------------
 FI_cal = exp(-(sol.Phi_i ./ (sol.P_ia*abar)).^data.kappa_i);
 
-% --- summaries ---------------------------------------------------------------
 fprintf('\n=== Calibration (N = %d) ===\n', N);
 fprintf('abar = %.4g\n', abar);
 iIND = find(strcmp(data.country, 'IND'));
@@ -134,15 +113,12 @@ disp(table(string(show'), Z_ik(ix,1), Z_ik(ix,2), 100*pi_m(ix), 100*data.pi_ia(i
      fs(ix), FI_cal(ix), data.FI_i(ix), ...
      'VariableNames', {'ISO3','Z_a','Z_n','ag_emp_model','ag_emp_data','food_share','FI_model','PoU'}));
 
-% [replication package] the early return that stood here was removed so validation and the save run
-
 %% Model Validation
 
 lam_model = @(tau_) model_shares(Z_ik, sol.w_ik, tau_, data);
 
-% (1) round trip
 Lraw = lam_model(tau_raw);   Lflr = lam_model(tau);
-affected = squeeze(any(below, 1));                    % N x K: importer has a floored pair
+affected = squeeze(any(below, 1));
 gap_raw = abs(Lraw - data.lamda_ink_3D);
 gap_flr = abs(Lflr - data.lamda_ink_3D);
 clean   = repmat(reshape(~affected, 1, N, K), N, 1, 1);
@@ -152,11 +128,9 @@ fprintf('Round trip, floored tau:   max gap %.1e (unaffected importers %.1e, aff
 z = data.lamda_ink_3D == 0;
 fprintf('Zero flows reproduced exactly: %d\n', all(Lflr(z) == 0));
 
-% (2a) code check: forward solve with unfloored tau must return the calibrated wages
 sol_raw = solve_wages(@(w) inner_solver_fwd(Z_ik, tau_raw, abar, w, data), sol.w_ik);
 fprintf('Forward solve, unfloored tau: max |w/w_cal - 1| = %.1e\n', max(abs(sol_raw.w_ik ./ sol.w_ik - 1), [], 'all'));
 
-% (2b) baseline: forward solve with floored tau
 base = solve_wages(@(w) inner_solver_fwd(Z_ik, tau, abar, w, data), sol.w_ik);
 dw  = base.w_ik ./ sol.w_ik - 1;
 dh  = [diag(base.lam(:,:,1)) - diag(data.lamda_ink_3D(:,:,1)), ...
@@ -165,7 +139,7 @@ FI_base = exp(-(base.Phi_i ./ (base.P_ia*abar)).^data.kappa_i);
 fprintf('Baseline (floored tau) vs calibration: max |dw| %.3f, max |d home share| food %.3f non-food %.3f, max |dFI| %.3f\n', ...
         max(abs(dw), [], 'all'), max(abs(dh(:,1))), max(abs(dh(:,2))), max(abs(FI_base - FI_cal)));
 
-dwc = max(abs(dw), [], 2);                       % largest wage change per country
+dwc = max(abs(dw), [], 2);
 fprintf('wage change: median %.3f, 90th %.3f, countries above 10%%: %d\n', ...
     median(dwc), prctile_(dwc, 0.9), sum(dwc > 0.10));
 [~, o] = sort(dwc, 'descend');
@@ -173,7 +147,6 @@ disp(table(string(data.country(o(1:10))), dwc(o(1:10)), dh(o(1:10),1), dh(o(1:10
     sum(below(:, o(1:10), 1), 1)', sum(below(:, o(1:10), 2), 1)', ...
     'VariableNames', {'ISO3', 'max_dw', 'd_home_food', 'd_home_nonfood', 'floored_food', 'floored_nonfood'}))
 
-% save
 calib = struct('Z_ik', Z_ik, 'tau', tau, 'tau_raw', tau_raw, 'abar', abar, ...
                'kappa_i', data.kappa_i, 'D_i', data.D_i, 'w_ik', base.w_ik, ...
                'FI_cal', FI_cal, 'FI_base', FI_base, 'pia_cal', sol.pi_ik(:,1), ...
@@ -191,7 +164,6 @@ yeq = @(s) p0(:,1)*a0 + (s.Yout.Y - s.P_ia*a0) ...
 ok  = @(s) s.err < 1e-8 && all(s.Yout.Y - s.P_ia*a0.*data.L_i > 0);
 
 %% Counterfactual(1) Climate shock on agricultural productivity on South
-%   we have abar, tau, Z
 shockS = 0.8;
 Z_cf = Z_ik;
 Z_cf(2,1) = shockS^data.theta_k(1) * Z_cf(2,1);
@@ -201,7 +173,6 @@ if ok(cf), report(sprintf('(1) South ag TFP %+d%%', round(100*(shockS-1))), base
 else,      warning('(1) infeasible or not converged'); end
 
 %% Counterfactual (2): North export BAN on food to the South
-% (a) continuation: raise the export tax step by step to approach the ban
 w_prev = calib.w_ik;
 for tX = [0.5 1 2 5 10 20 50]
     dcf = data;  dcf.tX_ink_3D(1,2,1) = tX;
@@ -210,11 +181,9 @@ for tX = [0.5 1 2 5 10 20 50]
     w_prev = s.w_ik;
 end
 
-% (b) the ban: close the North -> South food route (tau = Inf => lambda_NS,a = 0)
 tau_ban = calib.tau;  tau_ban(1,2,1) = Inf;
 ban = solve_wages(@(w) inner_solver_fwd(calib.Z_ik, tau_ban, a0, w, data), w_prev);
 
-% report
 if ~ok(ban)
     fprintf('\n=== (2) North export ban ===\nNo feasible equilibrium: average South income cannot cover the food floor.\n');
 else
@@ -226,19 +195,16 @@ shockN = 0.8;
 Z_cf3 = calib.Z_ik;
 Z_cf3(1,1) = shockN^data.theta_k(1) * Z_cf3(1,1);
 
-% (3)-1: No response
 cf1 = solve_wages(@(w) inner_solver_fwd(Z_cf3, calib.tau, calib.abar, w, data), calib.w_ik);
 report(sprintf('(3)-1 North ag TFP %+d%%, no response', round(100*(shockN-1))), base, cf1, FI, yeq);
 
-% (3)-2: North imposes a 20% export tax on food to the South (pro-consumer response to own shock)
 d2 = data;
-d2.tX_ink_3D(1,2,1) = 0.20;                        % (exporter North, importer South, food)
+d2.tX_ink_3D(1,2,1) = 0.20;
 cf2 = solve_wages(@(w) inner_solver_fwd(Z_cf3, calib.tau, calib.abar, w, d2), cf1.w_ik);
 report('(3)-2 + North export tax 20%',     base, cf2, FI, yeq);
 
-% (3)-3: + South 20% import tariff on North food (pro-producer response to foreign shock)
 d3 = d2;
-d3.tM_ink_3D(1,2,1) = 0.20;                        % same route, now also taxed by the importer
+d3.tM_ink_3D(1,2,1) = 0.20;
 cf3 = solve_wages(@(w) inner_solver_fwd(Z_cf3, calib.tau, calib.abar, w, d3), cf2.w_ik);
 if ~ok(cf3), warning('(3)-3 infeasible or not converged'); else,
 report('(3)-3 + South import tariff 20%',  base, cf3, FI, yeq);
@@ -252,7 +218,7 @@ function sol = solve_wages(excess_fun, w_ik)
         [obj, LS, w_ik, out] = excess_fun(w_ik);
         err = max(abs(obj./LS), [], 'all');
         if err < tol, break; end
-        step = max(min(eta .* obj ./ LS, 0.2), -0.2);    % at most +/-20% per iteration
+        step = max(min(eta .* obj ./ LS, 0.2), -0.2);
         w_ik = w_ik .* (1 + step);
     end
     if err >= tol, warning('solve_wages: no convergence (max|f/L| = %.2e)', err); end
@@ -280,7 +246,6 @@ q = interp1(linspace(0, 1, numel(x)), x, p);
 end
 
 function lam = model_shares(Z_ik, w_ik, tau, data)
-% Model trade shares lambda(i,n,k) = Z_i (tt_in w_i)^(-theta) / sum_j (...), exporter i, importer n
 N = data.N;  K = data.K;
 Z3  = reshape(Z_ik, N, 1, K);   w3 = reshape(w_ik, N, 1, K);
 th3 = reshape(data.theta_k, 1, 1, K);

@@ -1,13 +1,8 @@
 %% model_fit.m — Fit of the model: untargeted moments
-%   Part A: agricultural employment share, model vs data
-%   Part B: food-insecure share FI_i vs FAO prevalence of undernourishment (PoU)
-% Inputs : FoodSecurity_Data/data/model/Main_Data_2005.mat, Main_Model/Main_Calib.mat
-% Outputs: results printed to the console; fig_fit_agemp.pdf, fig_fit_FI.pdf
-% Model moments are evaluated at the calibrated equilibrium (exact tau).
 clear; clc;
 
 %% 0. Load ---------------------------------------------------------------------
-ROOT   = fullfile(fileparts(mfilename('fullpath')), '..', '..');   % [replication package] package root
+ROOT   = fullfile(fileparts(mfilename('fullpath')), '..', '..');
 outdir = fullfile(ROOT, 'output');
 data   = load(fullfile(ROOT, 'data', 'model', 'Main_Data_2005.mat'));
 calib  = load(fullfile(outdir, 'Main_Calib.mat'));
@@ -16,9 +11,8 @@ assert(isfield(calib, 'pia_cal') && isfield(calib, 'FI_cal'), ...
 assert(isequal(string(calib.country(:)), string(data.country(:))), 'Country order differs.');
 
 names = string(data.country(:));
-lny   = -log(data.incr_i(:));                 % log real GDP per worker, rel. to USA
+lny   = -log(data.incr_i(:));
 
-% income quartiles over all sample countries (1 = poorest)
 [~, o] = sort(lny);  q = zeros(size(lny));
 q(o) = ceil(4 * (1:numel(lny))' / numel(lny));
 qlab = {'Q1 (poorest)', 'Q2', 'Q3', 'Q4 (richest)'};
@@ -27,8 +21,8 @@ orange = [0.80 0.33 0.10];  gray = [0.45 0.45 0.45];
 sp = @(a, b) corr(a, b, 'Type', 'Spearman');
 
 %% =========================== Part A: agricultural employment ===================
-pm  = calib.pia_cal(:);                       % model
-pd  = data.pi_ia(:);                          % data
+pm  = calib.pia_cal(:);
+pd  = data.pi_ia(:);
 okE = ~isnan(pm) & ~isnan(pd);
 
 fprintf('\n=== A. Agricultural employment share ===\n');
@@ -61,9 +55,9 @@ legend({'Data', 'Model'}, 'Location', 'northeast', 'Box', 'off');  ylim([0 1]);
 exportgraphics(gcf, fullfile(outdir, 'fig_fit_agemp.pdf'), 'ContentType', 'vector');
 
 %% =========================== Part B: food insecurity vs PoU =====================
-fi  = calib.FI_cal(:);                        % model
-pou = data.FI_i(:);                           % PoU (share)
-flr = logical(data.FI_floor(:));              % PoU censored at the 2.5% floor
+fi  = calib.FI_cal(:);
+pou = data.FI_i(:);
+flr = logical(data.FI_floor(:));
 okF = ~isnan(pou) & ~isnan(fi);
 inn = okF & ~flr;
 
